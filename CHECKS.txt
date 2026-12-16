@@ -1,0 +1,24 @@
+Check record, 15 Dec 2026 (macOS arm64, CaDiCaL 2.1.2, Python 3.9.6, Lean 4.34.1)
+
+a(6) <= 13  verify.py: UNIVERSAL (112/112)
+a(6) >= 13  c6_N12.cnf UNSAT; lrat_check.py: VERIFIED UNSAT, 284477 input clauses, 851621 RUP steps
+            nolex variant UNSAT (8 s); Lean-exported theCNF.cnf UNSAT; lrat_check.py: VERIFIED UNSAT, 212327 RUP steps
+a(7) <= 17  verify.py: UNIVERSAL (853/853)
+a(7) >= 14  c7_N13.cnf UNSAT (74 s); lrat_check.py: VERIFIED UNSAT, 3495020 input clauses, 1409428 RUP steps
+
+Lean (16 Dec 2026, fresh build.sh, exit 0): all modules compile. Upper 936 s, Unsat 4.7 s, Main 23 s.
+  'A370003.upper' depends on axioms: [propext, Quot.sound]
+  'A370003.claim_of_unsat' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'A370003.claim' depends on axioms: [propext, Classical.choice, Quot.sound, unsat_check._native.native_decide.ax_1_1]
+  The Lean-exported CNF and the CaDiCaL LRAT in this build match the sha256 values below.
+
+sha256 of checked instances and proofs:
+7a8a49810674359f7b2fb9736ba7bc81f0746b3e7df9d9ba99bb3ec2858cd59a  c6_N12.cnf
+1b2249deef9f48e0fce93f0bd7e8f443b2b7f891437df70544da19a2d3348815  c6_N12.lrat
+4630dda7204f9c20e0625651f4a6defced2919c77869ffd9d6f2b4075b9dbfa6  c7_N13.cnf
+f87f08435365df7aea44f303a7f82cc8662d0f48cea885564de8da70962a115f  c7_N13.lrat
+327288d92efc7e965a857de78747c4e58833044fb880c3f3ef7ee81f2afef78d  theCNF.cnf
+996ab21b10f4e6cdf6ac29178c537b023f209a7a61e5c83ea4703d38b1ac53a1  theCNF.lrat
+a(7) >= 15  c7_N14_sub.cnf (12 targets, 52495 clauses) UNSAT; lrat_check.py: VERIFIED UNSAT, 971542 RUP steps
+9a8ea94f976cd99a143e9f925a1b0b9a76df8a75864053c7f1c2394219a1ad88  c7_N14_sub.cnf
+df5fc2932973073022747c8b8b4e9e79778f4152c4741333cd2afa48de89c273  c7_N14_sub.lrat
