@@ -1,0 +1,9 @@
+{
+  "title": "Universal graphs and SAT certificates for OEIS A370003: a(6) = 13",
+  "upload_type": "software",
+  "description": "<p>A370003(n) is the least number of vertices of a graph that contains every connected n-vertex graph as an induced subgraph. This archive proves a(6) = 13: a 13-vertex universal graph (verified by brute force) and an LRAT-checked SAT proof that no 12-vertex graph works, with the whole argument checked in Lean 4. It also records 15 &lt;= a(7) &lt;= 17. Computations were done with AI assistance; see AI_DISCLOSURE.md.</p>",
+  "creators": [{"name": "Zarco, Alex"}],
+  "keywords": ["induced-universal graphs", "OEIS A370003", "SAT", "LRAT", "Lean 4", "graph theory"],
+  "related_identifiers": [{"identifier": "https://oeis.org/A370003", "relation": "isSupplementTo", "resource_type": "dataset"}],
+  "license": "MIT"
+}
