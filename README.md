@@ -55,7 +55,7 @@ classes present, and the weights of missing classes grow whenever the search sta
 
 ## Reproduce
 ```
-CADICAL=/path/to/cadical sh reproduce.sh          # witnesses, validation, both LRAT checks
+CADICAL=/path/to/cadical sh reproduce.sh          # witnesses, validation, all three LRAT checks
 CADICAL=/path/to/cadical sh lean/build.sh         # Lean certificate (about 20 min, mostly the kernel check of 32,768 cases)
 ```
 Tested on macOS (Apple Silicon), Python 3.9.6, CaDiCaL 2.1.2.

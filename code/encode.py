@@ -45,8 +45,8 @@ def load_targets(n):
     return connected_classes(n)
 
 
-def encode(n, N, lex=True, anchor=True):
-    targets = load_targets(n)
+def encode(n, N, lex=True, anchor=True, targets=None):
+    targets = load_targets(n) if targets is None else list(targets)
     full = frozenset(combinations(range(n), 2))
     assert full in targets
     if not anchor:
@@ -106,10 +106,15 @@ if __name__ == "__main__":
     n, N, out = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
     lex = "--nolex" not in sys.argv
     anchor = "--plain" not in sys.argv
-    cnf, E = encode(n, N, lex, anchor)
+    targets = None
+    if "--targets" in sys.argv:  # encode only the targets listed in a file (one "u-v u-v ..." line each)
+        with open(sys.argv[sys.argv.index("--targets") + 1]) as f:
+            targets = [frozenset(tuple(map(int, e.split("-"))) for e in line.split())
+                       for line in f if line.strip()]
+    cnf, E = encode(n, N, lex, anchor, targets=targets)
     with open(out, "w") as f:
         cnf.write(f)
     with open(out + ".edges", "w") as f:
         for (u, v), var in sorted(E.items()):
             f.write(f"{u} {v} {var}\n")
-    print(f"n={n} N={N} vars={cnf.nv} clauses={len(cnf.clauses)} lex={lex and anchor} anchor={anchor}")
+    print(f"n={n} N={N} targets={len(targets) if targets else 'all'} vars={cnf.nv} clauses={len(cnf.clauses)} lex={lex and anchor} anchor={anchor}")

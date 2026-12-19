@@ -1,6 +1,6 @@
 #!/bin/sh
 # Reproduce every computational claim in README.md. Needs Python 3.9+, a C compiler and CaDiCaL
-# (set CADICAL=/path/to/cadical; tested with 2.1.2). About 3 minutes plus the a(7) >= 14 proof check.
+# (set CADICAL=/path/to/cadical; tested with 2.1.2). About 3 minutes plus the a(7) >= 14 and a(7) >= 15 proof checks.
 set -eu
 cd "$(dirname "$0")"
 : "${CADICAL:?set CADICAL to a cadical binary}"
@@ -23,3 +23,9 @@ echo "== a(7) > 13: LRAT proof checked independently (several minutes)"
 python3 -B $C/encode.py 7 13 $C/runs/c7_N13.cnf
 "$CADICAL" -q --lrat --binary=false $C/runs/c7_N13.cnf $C/runs/c7_N13.lrat >/dev/null || [ $? -eq 20 ]
 python3 -I $C/lrat_check.py $C/runs/c7_N13.cnf $C/runs/c7_N13.lrat
+
+echo "== a(7) > 14: the 12 frozen targets alone admit no 14-vertex host; LRAT proof checked independently"
+python3 -B $C/encode.py 7 14 $C/runs/c7_N14_sub.cnf --targets witnesses/a7_N14_unsat_targets.txt
+echo "9a8ea94f976cd99a143e9f925a1b0b9a76df8a75864053c7f1c2394219a1ad88  $C/runs/c7_N14_sub.cnf" | shasum -a 256 -c
+"$CADICAL" -q --lrat --binary=false $C/runs/c7_N14_sub.cnf $C/runs/c7_N14_sub.lrat >/dev/null || [ $? -eq 20 ]
+python3 -I $C/lrat_check.py $C/runs/c7_N14_sub.cnf $C/runs/c7_N14_sub.lrat

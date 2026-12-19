@@ -79,7 +79,7 @@ def main():
     rnd_i = 0
     while True:
         rnd_i += 1
-        cnf, E = encode(n, N, True, True, sub)
+        cnf, E = encode(n, N, True, True, targets=sub)
         with open(base + ".cnf", "w") as f:
             cnf.write(f)
         t0 = time.time()
