@@ -66,3 +66,14 @@ Tested on macOS (Apple Silicon), Python 3.9.6, CaDiCaL 2.1.2.
 - The Lean `claim` depends on one `native_decide` evaluation. A kernel-only check of the
   212,327-step proof was not attempted.
 - a(7) is open (15 ≤ a(7) ≤ 17): the 15- and 16-vertex searches had not found a graph when this was written.
+
+## References for the SAT tools
+
+The lower bounds are refutations found by CaDiCaL [1], with proofs in the LRAT format [2].
+
+1. A. Biere, T. Faller, K. Fazekas, M. Fleury, N. Froleyks, F. Pollitt. CaDiCaL 2.0.
+   *Computer Aided Verification* (CAV 2024), 133–152, 2024.
+   [doi:10.1007/978-3-031-65627-9_7](https://doi.org/10.1007/978-3-031-65627-9_7)
+2. L. Cruz-Filipe, M. J. H. Heule, W. A. Hunt, M. Kaufmann, P. Schneider-Kamp. Efficient Certified RAT Verification.
+   *Automated Deduction – CADE 26*, 220–236, 2017.
+   [doi:10.1007/978-3-319-63046-5_14](https://doi.org/10.1007/978-3-319-63046-5_14)
