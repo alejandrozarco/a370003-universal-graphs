@@ -22,3 +22,54 @@ f87f08435365df7aea44f303a7f82cc8662d0f48cea885564de8da70962a115f  c7_N13.lrat
 a(7) >= 15  c7_N14_sub.cnf (12 targets, 52495 clauses) UNSAT; lrat_check.py: VERIFIED UNSAT, 971542 RUP steps
 9a8ea94f976cd99a143e9f925a1b0b9a76df8a75864053c7f1c2394219a1ad88  c7_N14_sub.cnf
 df5fc2932973073022747c8b8b4e9e79778f4152c4741333cd2afa48de89c273  c7_N14_sub.lrat
+
+Check record, 28 Dec 2026 (macOS arm64, CaDiCaL 2.1.2, Python 3.9.6, Lean 4.34.1): a(7) >= 16
+Both scripts were run in a new directory, from a copy of the files as they would be committed (before this
+record was added).
+
+Lean (sh lean7/build.sh into a new empty directory, exit 0, 40 s): all modules compile, no warning, no sorry.
+  Unsat 3.3 s (the four LRAT checks), TargetSym 4.0 s, Audit 14.7 s, every other module about 1 s or less.
+  a7_ge_16 : Claim7
+  def A370003.Claim7 : Prop := ∀ (N : Nat), N < 16 → ∀ (H : Graph N), ¬Universal 7 H
+  (the #print axioms lines below are joined; Lean prints one axiom per line)
+  'A370003.a7_ge_16' depends on axioms: [propext, Classical.choice, Quot.sound, unsat_checkA._native.native_decide.ax_1_1, unsat_checkB._native.native_decide.ax_1_1, unsat_checkC._native.native_decide.ax_1_1, unsat_checkD._native.native_decide.ax_1_1]
+  'A370003.cnf_unsat' depends on the same seven axioms
+  'A370003.claim7_of_casesN' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'A370003.exists_lex' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'A370003.exists_chain_emb' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'A370003.faith' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'A370003.chainW_ok' depends on axioms: [propext]
+  native_decide is used only in Unsat.lean, lines 44-47 (one per placement); elsewhere the word occurs only in comments.
+  Audit.lean: statement: A370003.a7_ge_16 : A370003.Claim7 (theorem, module Main); closure of A370003.a7_ge_16:
+  7387 constants; project modules: 537 constants, of which 4 axioms (the native checks); AUDIT OK
+  leanchecker: Basic Place PlaceCheck Enc Sem Layout Unsat Faith HostSym TargetSym Main replayed without error
+  CNFs printed by Lean: A 82047, B 96639, C 82047, D 96767 clauses. They match lean7/cnf.sha256 and are
+  byte-identical to the files written by code/a7/enc15.py (build run with REFCNF set to those files).
+  The four proof files match lean7/proofs/SHA256SUMS.
+
+Python (sh reproduce_a7.sh, exit 0; 11 s without CADICAL, 75 s with CADICAL):
+  the four CNFs written by code/a7/enc15.py match lean7/cnf.sha256
+  code/lrat_check.py on these CNFs and lean7/proofs/X.lrat:
+  A: VERIFIED UNSAT: 82047 input clauses, 2245 RUP steps
+  B: VERIFIED UNSAT: 96639 input clauses, 80443 RUP steps
+  C: VERIFIED UNSAT: 82047 input clauses, 1642 RUP steps
+  D: VERIFIED UNSAT: 96767 input clauses, 12855 RUP steps
+  (97185 steps in all)
+  With CADICAL: fresh refutations, shortened by code/a7/prove.py, VERIFIED UNSAT with the same step counts.
+  In this run the four fresh proof files were byte-identical to the shipped ones.
+  selftest.py: 122 witness automorphisms for the 15 targets, 0 failures; both witness graphs satisfy the
+  clauses of placement D; n=5 N=8 UNSAT, N=9 SAT; n=6 N=12 UNSAT, N=13 SAT, hosts found are universal
+  (verify.py); all tests passed.
+
+Not checked: the Lean toolchain files against the official release hashes; leanchecker replays the project
+modules only, not Init and Std. No human review. See lean7/README.md.
+
+sha256 of the four instances and proofs:
+a933c5ddabd5423257b40941122dd095f0139578fc93d206f1d591f89de6e9ef  A.cnf
+e4808b20a1369dce3f3c62e648d32022bf7c510a371f10e0181a9110f75086fc  B.cnf
+788066b10e789afb0eadd0ecd6f4cd6b4233537ab768d6e1e5ed743ababbb88e  C.cnf
+2b5585105b0539a231a965def5f34c45ff7e21cfdf61b37d01b4b72812e870cd  D.cnf
+8ca655a7d07d90ab176f2862d61769bd764b9440c624553dd1652584d0013b8f  lean7/proofs/A.lrat
+9587cb8fbe9bb1d3533f11af4c50ecb941ed542be1f7499891a66dc0f94aab30  lean7/proofs/B.lrat
+ec6474639cc542028b4b201b12ef9398efcd816d7685fba856eb4eb82218a7f6  lean7/proofs/C.lrat
+7ca9d9f730f34ff12cd18c8f77e596028989d7012b7e47f2db828e0b6557a57a  lean7/proofs/D.lrat

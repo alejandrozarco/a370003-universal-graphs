@@ -1,3 +1,10 @@
 *.cnf
 *.lrat
 *.olean
+# Exception: the four LRAT proofs of the a(7) >= 16 certificate are tracked (27 MB in total).
+# lean7/build.sh and reproduce_a7.sh read them. Delete the next line to keep them out of git.
+!lean7/proofs/*.lrat
+# Outputs of the scripts
+lean7/build/
+code/runs/
+__pycache__/

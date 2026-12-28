@@ -13,11 +13,20 @@ direction of the depositor; see [AI_DISCLOSURE.md](AI_DISCLOSURE.md).
 | a(7) ≤ 17 | `witnesses/a7_universal_17.g6` (`PWx^hoyAzlRRFbviaz~HRBfS`): all 853 classes found by `verify.py` | checked |
 | a(7) ≥ 14 | no 13-vertex graph works: SAT refutation (3.5M clauses), LRAT proof (1.4M steps) accepted by `code/lrat_check.py` | checked |
 | a(7) ≥ 15 | no 14-vertex graph contains even the 12 targets in `witnesses/a7_N14_unsat_targets.txt` (found by `code/cegar.py`): SAT refutation, LRAT proof (971,542 steps) accepted by `code/lrat_check.py` | checked |
+| a(7) ≥ 16 | no graph on fewer than 16 vertices works: Lean 4 theorem `a7_ge_16` (`lean7/`), which uses only K_7, K_{1,6} and the 15 targets in `code/a7/targets15.txt`; four SAT refutations, LRAT proofs (97,185 steps) checked inside Lean by Std's verified checker and again by `code/lrat_check.py` | checked |
+
+So a(6) = 13 and 16 ≤ a(7) ≤ 17. The a(7) ≥ 14 and a(7) ≥ 15 rows are kept as independent, weaker checks with
+a different encoder.
 
 Prior bounds: 10 ≤ a(6) ≤ 14 and 12 ≤ a(7) ≤ 18. The upper bounds come from Trimble's universal graphs for
 *all* graphs (arXiv:2109.00075, f(6) = 14, f(7) ≤ 18). The lower bounds hold because K_n and the star
 K_{1,n−1} must both appear and share at most two vertices. No earlier work on the connected case for
 n ≥ 6 was found (OEIS, Trimble's paper and repository, Math.SE question 75209).
+
+Zhang and Szeider (CP 2023, [doi:10.4230/LIPIcs.CP.2023.39](https://doi.org/10.4230/LIPIcs.CP.2023.39)) show
+with SAT that a graph containing *all* 7-vertex graphs has more than 16 vertices, so 17 ≤ f(7) ≤ 18 with
+Trimble's upper bound. That is a different sequence (OEIS A097911). A graph containing the connected graphs
+need not contain the others, so their lower bound does not imply the one proved here.
 
 ## Method
 
@@ -40,6 +49,40 @@ SAT at a(n), UNSAT at a(n)−1.
 **Search for upper bounds** (`code/ls_w.c`). Simulated annealing over edge flips. The score counts the
 classes present, and the weights of missing classes grow whenever the search stalls.
 
+**Encoding for a(7) ≥ 16** (`code/a7/enc15.py`; the argument is written out in [PROOF_a7.md](PROOF_a7.md)).
+Every universal graph contains K_7 and an induced star K_{1,6}. The six leaves are pairwise non-adjacent, so
+at most one of them lies in the K_7. After relabelling, the K_7 is on vertices 0..6 and the star is in one of
+four placements: A (centre in the K_7, leaves outside), B (centre and one leaf in the K_7), C (centre and
+leaves outside), D (centre outside, one leaf in the K_7). For each placement, a CNF with edge variables for a
+15-vertex host and embedding variables for 15 further target graphs is unsatisfiable. A and C need only the
+placement. B and D also use two symmetry arguments:
+1. In a host that minimises the 7 × 8 adjacency matrix between the K_7 and the other vertices, neighbouring
+   interchangeable columns are in lexicographic order, and so are neighbouring interchangeable rows. Two
+   outside vertices are interchangeable if both are leaves or neither belongs to the star; two K_7 vertices
+   are interchangeable if neither belongs to the star.
+2. For every target, the lexicographically least embedding satisfies one order constraint for each
+   automorphism in a stabiliser chain.
+
+Fewer than 15 vertices are handled by adding isolated vertices. The four refutations were found by CaDiCaL and
+shortened by `code/a7/prove.py` to 97,185 LRAT steps (27 MB).
+
+**Lean 4 certificate for a(7) ≥ 16** (`lean7/`, Lean 4.34.1, core and Std only, no Mathlib; details in
+[lean7/README.md](lean7/README.md)).
+- `Basic.lean` states the claim (`Claim7`) with the same definitions as `lean/Statement.lean`; read this
+  file to audit it. `Main.lean` ends with `theorem a7_ge_16 : Claim7`.
+- `Place.lean` proves the padding, the relabelling and the four placements.
+- `HostSym.lean` and `TargetSym.lean` prove the two symmetry arguments.
+- `Enc.lean` defines the four CNFs in Lean and `Faith.lean` proves faithfulness: the assignment read off
+  a 15-vertex host that has the placement, the embeddings and (for B and D) the two orderings satisfies the
+  CNF of that placement. The Python encoder is not trusted; `Export.lean` prints the same
+  four files, byte for byte.
+- `Unsat.lean` embeds the four LRAT proofs and checks them against those definitions with Std's verified
+  checker via `native_decide`, which adds four native-evaluation axioms. Everything else is checked by the
+  kernel with the standard axioms.
+- `build.sh` also runs `Audit.lean`, which inspects the compiled environment (statement, axioms, no
+  `implemented_by` or similar in the project), and replays the modules with `leanchecker`. See CHECKS.txt
+  for the build status and `#print axioms` output.
+
 **Lean 4 certificate for a(6) = 13** (`lean/`, Lean 4.34.1, core and Std only, no Mathlib).
 - `Statement.lean` states the claim with plain definitions; read this file to audit it.
 - `Upper.lean` checks the witness in the kernel. Each of the 2^15 graphs on six vertices gets either
@@ -55,17 +98,31 @@ classes present, and the weights of missing classes grow whenever the search sta
 
 ## Reproduce
 ```
-CADICAL=/path/to/cadical sh reproduce.sh          # witnesses, validation, all three LRAT checks
-CADICAL=/path/to/cadical sh lean/build.sh         # Lean certificate (about 20 min, mostly the kernel check of 32,768 cases)
+CADICAL=/path/to/cadical sh reproduce.sh          # witnesses, validation, all three LRAT checks (about 4 min; writes about 0.7 GB to code/runs)
+CADICAL=/path/to/cadical sh lean/build.sh         # Lean certificate for a(6) = 13 (about 20 min, mostly the kernel check of 32,768 cases)
+sh reproduce_a7.sh                                # a(7) >= 16 outside Lean: the four CNFs and LRAT checks in Python (about 10 s)
+CADICAL=/path/to/cadical sh reproduce_a7.sh       # the same, plus fresh refutations and encoder tests on a(5), a(6) (about 1.5 min)
+sh lean7/build.sh                                 # Lean certificate for a(7) >= 16 (about 40 s; needs only Lean 4.34.1 on PATH)
 ```
+`lean7/build.sh` needs nothing outside `lean7/`. It writes to `lean7/build` and stops if that directory exists
+and is not empty: delete it before a second run, or name a new directory (`sh lean7/build.sh /new/empty/dir`).
+[reproduce_a7.sh](reproduce_a7.sh) reads the proof files and CNF hashes in `lean7/` and does not run Lean.
+Neither needs `reproduce.sh`.
+
 Tested on macOS (Apple Silicon), Python 3.9.6, CaDiCaL 2.1.2.
 
+`SHA256SUMS` lists the sha256 of every other file of the repository (`shasum -a 256 -c SHA256SUMS`).
+
 ## Limits
-- One SAT solver and one encoder were used. The Python encoder is unverified; the Lean CNF closes that gap
-  for a(6) only.
-- The Lean `claim` depends on one `native_decide` evaluation. A kernel-only check of the
-  212,327-step proof was not attempted.
-- a(7) is open (15 ≤ a(7) ≤ 17): the 15- and 16-vertex searches had not found a graph when this was written.
+- One SAT solver was used. The Python encoders are unverified; the Lean CNFs close that gap for a(6) = 13
+  and for a(7) ≥ 16, not for the a(7) ≥ 14 and a(7) ≥ 15 rows.
+- The Lean `claim` depends on one `native_decide` evaluation and `a7_ge_16` on four. For these the Lean
+  compiler and runtime are trusted as well as the kernel. Kernel-only checks of the LRAT proofs were not
+  attempted.
+- The Lean toolchain used was a local copy of the 4.34.1 release; its files were not compared with the
+  hashes of the official release.
+- No human has reviewed the proofs line by line. The a(7) ≥ 16 proof was audited by AI agents only.
+- a(7) is 16 or 17; work in progress.
 
 ## References for the SAT tools
 

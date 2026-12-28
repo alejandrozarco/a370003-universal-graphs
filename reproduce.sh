@@ -1,5 +1,6 @@
 #!/bin/sh
-# Reproduce every computational claim in README.md. Needs Python 3.9+, a C compiler and CaDiCaL
+# Reproduce the computational claims of README.md other than a(7) >= 16 (for that one see reproduce_a7.sh
+# and lean7/build.sh). Needs Python 3.9+, a C compiler and CaDiCaL
 # (set CADICAL=/path/to/cadical; tested with 2.1.2). About 3 minutes plus the a(7) >= 14 and a(7) >= 15 proof checks.
 set -eu
 cd "$(dirname "$0")"
