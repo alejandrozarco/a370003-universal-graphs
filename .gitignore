@@ -8,3 +8,5 @@
 lean7/build/
 code/runs/
 __pycache__/
+# Output of lean7k/build.sh, if NEWDIR is named as in this line
+lean7k/build/

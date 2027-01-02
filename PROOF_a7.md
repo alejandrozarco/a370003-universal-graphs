@@ -145,6 +145,9 @@ follows from section 2.
 | section 6 | `Unsat.lean`: `cnfA_unsat`, …, `cnfD_unsat`, `cnf_unsat` |
 | conclusion | `Main.lean`: `exists_embeddings`, `refute`, `no_host` (B, D), `no_host_plain` (A, C), `a7_ge_16` |
 
+In `lean7k/`, section 6 is `KCheck.lean` with `KA.lean` … `KD.lean`, and the conclusion is `KMain.lean`. `KMain.lean` applies
+the host step of section 3 to A and C too, where it is valid but not needed.
+
 ## 8. What is checked by what, and what is trusted
 
 - Sections 2–5 are proved in Lean and checked by its kernel, with the standard axioms `propext`,
@@ -153,6 +156,10 @@ follows from section 2.
   LRAT checker of Lean's standard library, which has a soundness proof in Lean (`LRAT.check_sound`). The
   checker is run as compiled code (`native_decide`), which adds one axiom per placement. So the theorem
   depends on the Lean kernel and, for these four computations, on Lean's compiler and runtime.
+- A second Lean version, `lean7k/` (`a7_ge_16_kernel`), replaces these four compiled computations by a checker that the
+  kernel evaluates itself. This version trusts the kernel
+  (the small part of Lean that checks every proof step), including its arithmetic on large numbers, but not the compiler.
+  Its axioms are the three standard ones.
 - Not trusted by the Lean proof: CaDiCaL, the proof-shortening scripts, and the Python encoder
   `code/a7/enc15.py`. The encoder is only the reference for the formulas: the files it writes have the same
   sha256 as the files printed from the Lean definition (`lean7/cnf.sha256`).

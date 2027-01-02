@@ -13,7 +13,7 @@ direction of the depositor; see [AI_DISCLOSURE.md](AI_DISCLOSURE.md).
 | a(7) ≤ 17 | `witnesses/a7_universal_17.g6` (`PWx^hoyAzlRRFbviaz~HRBfS`): all 853 classes found by `verify.py` | checked |
 | a(7) ≥ 14 | no 13-vertex graph works: SAT refutation (3.5M clauses), LRAT proof (1.4M steps) accepted by `code/lrat_check.py` | checked |
 | a(7) ≥ 15 | no 14-vertex graph contains even the 12 targets in `witnesses/a7_N14_unsat_targets.txt` (found by `code/cegar.py`): SAT refutation, LRAT proof (971,542 steps) accepted by `code/lrat_check.py` | checked |
-| a(7) ≥ 16 | no graph on fewer than 16 vertices works: Lean 4 theorem `a7_ge_16` (`lean7/`), which uses only K_7, K_{1,6} and the 15 targets in `code/a7/targets15.txt`; four SAT refutations, LRAT proofs (97,185 steps) checked inside Lean by Std's verified checker and again by `code/lrat_check.py` | checked |
+| a(7) ≥ 16 | no graph on fewer than 16 vertices works: Lean 4 theorem `a7_ge_16` (`lean7/`), which uses only K_7, K_{1,6} and the 15 targets in `code/a7/targets15.txt`; four SAT refutations, LRAT proofs (97,185 steps) checked inside Lean by Std's verified checker and again by `code/lrat_check.py`. A second version, `a7_ge_16_kernel` (`lean7k/`), checks the same proofs in the Lean kernel, with the standard axioms only | checked |
 
 So a(6) = 13 and 16 ≤ a(7) ≤ 17. The a(7) ≥ 14 and a(7) ≥ 15 rows are kept as independent, weaker checks with
 a different encoder.
@@ -83,6 +83,12 @@ shortened by `code/a7/prove.py` to 97,185 LRAT steps (27 MB).
   `implemented_by` or similar in the project), and replays the modules with `leanchecker`. See CHECKS.txt
   for the build status and `#print axioms` output.
 
+**The same theorem without compiled code** (`lean7k/`, Lean 4.34.1; details in [lean7k/README.md](lean7k/README.md)).
+`a7_ge_16_kernel : Claim7` uses eight modules of `lean7/` (`Basic`, `Place`, `Enc`, `Sem`, `Layout`, `Faith`, `HostSym`,
+`TargetSym`), but not `Unsat.lean` and `Main.lean`, which depend on `native_decide`. The four LRAT proofs are
+checked by a small checker that the Lean kernel evaluates itself, so the axioms are
+`propext`, `Classical.choice` and `Quot.sound`. It takes much longer to build than `lean7/`.
+
 **Lean 4 certificate for a(6) = 13** (`lean/`, Lean 4.34.1, core and Std only, no Mathlib).
 - `Statement.lean` states the claim with plain definitions; read this file to audit it.
 - `Upper.lean` checks the witness in the kernel. Each of the 2^15 graphs on six vertices gets either
@@ -103,25 +109,27 @@ CADICAL=/path/to/cadical sh lean/build.sh         # Lean certificate for a(6) = 
 sh reproduce_a7.sh                                # a(7) >= 16 outside Lean: the four CNFs and LRAT checks in Python (about 10 s)
 CADICAL=/path/to/cadical sh reproduce_a7.sh       # the same, plus fresh refutations and encoder tests on a(5), a(6) (about 1.5 min)
 sh lean7/build.sh                                 # Lean certificate for a(7) >= 16 (about 40 s; needs only Lean 4.34.1 on PATH)
+sh lean7k/build.sh /new/dir                       # the same theorem checked by the kernel alone (about 50 min, then an hour of replay; Lean 4.34.1 and Python)
 ```
 `lean7/build.sh` needs nothing outside `lean7/`. It writes to `lean7/build` and stops if that directory exists
 and is not empty: delete it before a second run, or name a new directory (`sh lean7/build.sh /new/empty/dir`).
 [reproduce_a7.sh](reproduce_a7.sh) reads the proof files and CNF hashes in `lean7/` and does not run Lean.
-Neither needs `reproduce.sh`.
+Neither needs `reproduce.sh`. `lean7k/build.sh` reads `lean7/` and `code/a7/`; its argument must be a directory that
+does not exist yet.
 
-Tested on macOS (Apple Silicon), Python 3.9.6, CaDiCaL 2.1.2.
+Tested on macOS (Apple Silicon), Python 3.9.6, CaDiCaL 2.1.2. `lean7/build.sh` was also run on Linux x86_64.
 
 `SHA256SUMS` lists the sha256 of every other file of the repository (`shasum -a 256 -c SHA256SUMS`).
 
 ## Limits
 - One SAT solver was used. The Python encoders are unverified; the Lean CNFs close that gap for a(6) = 13
   and for a(7) ≥ 16, not for the a(7) ≥ 14 and a(7) ≥ 15 rows.
-- The Lean `claim` depends on one `native_decide` evaluation and `a7_ge_16` on four. For these the Lean
-  compiler and runtime are trusted as well as the kernel. Kernel-only checks of the LRAT proofs were not
-  attempted.
-- The Lean toolchain used was a local copy of the 4.34.1 release; its files were not compared with the
-  hashes of the official release.
-- No human has reviewed the proofs line by line. The a(7) ≥ 16 proof was audited by AI agents only.
+- The Lean `claim` (a(6) = 13) depends on one `native_decide` evaluation and `a7_ge_16` on four. For these the Lean
+  compiler and runtime are trusted as well as the kernel. `a7_ge_16_kernel` needs no such
+  evaluation for a(7) ≥ 16; it relies on the kernel, including its arithmetic on large numbers. A
+  kernel-only check of the a(6) ≥ 13 proof was not attempted.
+- The Lean 4.34.1 program files used were not compared with the hashes of the official release.
+- No human has reviewed the proofs line by line. The a(7) ≥ 16 proofs were audited by AI agents only.
 - a(7) is 16 or 17; work in progress.
 
 ## References for the SAT tools

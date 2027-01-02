@@ -73,3 +73,31 @@ e4808b20a1369dce3f3c62e648d32022bf7c510a371f10e0181a9110f75086fc  B.cnf
 9587cb8fbe9bb1d3533f11af4c50ecb941ed542be1f7499891a66dc0f94aab30  lean7/proofs/B.lrat
 ec6474639cc542028b4b201b12ef9398efcd816d7685fba856eb4eb82218a7f6  lean7/proofs/C.lrat
 7ca9d9f730f34ff12cd18c8f77e596028989d7012b7e47f2db828e0b6557a57a  lean7/proofs/D.lrat
+
+
+Check record, 2 Jan 2027: a(7) >= 16, kernel-only version (lean7k/) and further checks of lean7/
+------------------------------------------------------------------------------------------------
+Kernel-only version, lean7k/build.sh from start to finish on a clean copy of the repository files
+(macOS arm64, Lean 4.34.1, Python 3.9.6), exit 0:
+  KA 28 s, KC 21 s, KD 215 s, KB 2785 s, KMain 2 s
+  'A370003.K.a7_ge_16_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+  A370003.K.a7_ge_16_kernel : A370003.Claim7
+  leanchecker --fresh KMain (KMain and every module it imports, Init and Std included): replayed without error, 3333 s
+  build.sh: all steps passed
+After this run build.sh and gen.py were edited: `unset CDPATH`, a test that lean and leanchecker exist, a test that each
+.olean was written, one message, comments, and gen.py prints file names without directories. The Lean sources are the
+ones that were built. The edited scripts were run up to and including placement A, and the edited gen.py wrote the same
+four data files byte for byte. The edited build.sh has not been run to the end.
+
+Damaged data (lean7k/mutation_test.py, placement C), exit 0: the good data accepted; input_literal_flipped,
+derived_clause_strengthened, hint_off_by_one, step_cut_short and empty_clause_removed each refused by the kernel.
+
+Published version, lean7/ at commit b67f5c8, fresh clone:
+  macOS arm64: SHA256SUMS all OK; reproduce_a7.sh passed; lean7/build.sh exit 0, AUDIT OK, leanchecker without error
+  Linux x86_64 (Lean 4.34.1, same Lean commit 5045d005): lean7/build.sh exit 0, AUDIT OK, leanchecker without error
+  macOS arm64: leanchecker --fresh Main (Main and every module it imports, Init and Std included): exit 0, 109 s.
+  A replay does not repeat the four native_decide evaluations; they stay axioms there.
+
+Not checked: the Lean program files against the official release hashes; lean7k/build.sh on Linux. A run of the
+MiniCNF copy written by lean7k/port.sh with Lean 4.35.0-rc3, followed by external proof checkers, was not finished
+when this was written; no result is claimed for it. No human review.

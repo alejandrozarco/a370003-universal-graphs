@@ -22,4 +22,11 @@ chose the problem and directed the work.
 - No human wrote the proofs, and no human has reviewed them line by line. The audits were done by AI agents,
   not by people.
 
-What is checked mechanically, and by which program, is listed in README.md, `lean7/README.md` and CHECKS.txt.
+## Kernel-only version (added 2 January 2027)
+
+`lean7k/` (the checker, its correctness proof, the loader and the scripts) and the changes to the texts made with it were
+written by the same AI assistant. The depositor asked for the case for a(7) ≥ 16 to be strengthened and for the repository
+to be updated. Several AI agents reviewed the checker, the loader, the scripts and the texts; two of them tried damaged inputs on
+an earlier version of the loader. No human has reviewed it line by line.
+
+What is checked mechanically, and by which program, is listed in README.md, `lean7/README.md`, `lean7k/README.md` and CHECKS.txt.

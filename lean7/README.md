@@ -95,7 +95,9 @@ How `a7_ge_16` is put together:
 ## What is trusted
 
 - The Lean 4.34.1 kernel. `leanchecker`, the stand-alone kernel checker shipped with Lean, replays the eleven
-  compiled modules as a second run. Init and Std are used as compiled in the toolchain and are not replayed.
+  compiled modules as a second run. `build.sh` does not replay the library modules they import. That was done
+  once separately, with `leanchecker --fresh Main`, which replays `Main` and every module it imports from Init and Std
+  (see `../CHECKS.txt`, 2 January 2027).
 - The axioms of `a7_ge_16`, as printed by `#print axioms`:
 
   ```
@@ -116,12 +118,13 @@ How `a7_ge_16` is put together:
   and the checker as their definitions say. The checker's soundness theorem (`LRAT.check_sound`) is part of Std.
   The parser needs no correctness property: `checkWith_sound` holds for any byte string, so a wrong parse can
   only make the check fail.
+- `../lean7k/` proves the same `Claim7` without these four evaluations; there the kernel checks the LRAT proofs itself.
 - These are the only uses of `native_decide`. All other finite checks (for example `chainW_ok`) are done by the
   kernel.
 - Not trusted: the SAT solver, the Python encoder, the proof trimmer, the proof files and the checksums. The
   checker runs inside Lean on the CNF that Lean defines, and `faith` is proved about that same definition.
-- The Lean toolchain used for the builds reported here was a local copy of the 4.34.1 release for macOS arm64.
-  Its files were not compared with the hashes of the official release.
+- The Lean toolchain. The macOS builds used a local copy of the 4.34.1 release, the Linux build an installed 4.34.1
+  toolchain with the same commit id. Neither was compared with the hashes of the official release.
 - As always, the definitions in `Basic.lean` have to say what is meant.
 
 ## Build
@@ -148,7 +151,7 @@ Time: about 40 s on an Apple Silicon Mac. In one build of 37 s: `Audit` 12.5 s, 
 (all four LRAT checks) 3.1 s, every other module about 1 s or less; the rest is the CNF export and
 `leanchecker`. Toolchain:
 `Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)`.
-The script was run on macOS arm64 only.
+The script was also run on Linux x86_64 (see `../CHECKS.txt`, 2 January 2027).
 
 Tested on copies: a proof file with one digit changed in a derivation step makes the build fail at step 1. If
 `proofs/SHA256SUMS` is changed to match, the build fails in `Unsat.lean`, where `native_decide` evaluates the
